@@ -189,7 +189,7 @@ aside{display:grid;gap:14px;min-width:0}
 const CONFIG={
   titulo:'M3 · Integrador en dos protoboards',
   kicker:'Computadora analógica · Módulo M3 (se fabrican 3)',
-  sub:'Integrador sumador con LF412: V<sub>sal</sub> = −∫ Σ V<sub>i</sub>/(R<sub>i</sub>·C) dt. El relé G5V-2 conmuta entre <b>IC</b> (el condensador se carga a la condición inicial) y <b>OPERAR</b> (integra). SW1 elige C = 1 µF (×1) o 100 nF (×10). La protoboard 1 lleva el integrador; la 2, las entradas y el relé.',
+  sub:'Integrador sumador con LF412: V<sub>sal</sub> = −∫ Σ V<sub>i</sub>/(R<sub>i</sub>·C) dt. El relé HQ19F de 5 V conmuta entre <b>IC</b> (el condensador se carga a la condición inicial) y <b>OPERAR</b> (integra). SW1 elige C = 1 µF (×1) o 100 nF (×10). La protoboard 1 lleva el integrador; la 2, las entradas y el relé.',
   columnas:40,
   huecoRiel0:4,
   tableros:2,
@@ -197,10 +197,10 @@ const CONFIG={
   fuente:{paso:11,lcd:[['CH1 15.0V','lím 0.10A'],['CH2 15.0V','lím 0.10A']],
           bornes:[{riel:'T-',txt:'COM',color:'black'},{riel:'T+',txt:'+15 V',color:'red'},{riel:'B-',txt:'−15 V',color:'black'}]},
   salidas:{paso:4,items:[{c:28,txt:'SALIDA (J4) →'},{c:34,txt:'← COND. INICIAL'}]},
-  entradas:{paso:8,items:[{c:3,txt:'×1'},{c:6,txt:'×10'},{c:9,txt:'×100A'},{c:12,txt:'×100B'},{c:15,txt:'×1000'},{c:18,txt:'Σ'},{c:21,txt:'OP'}]},
-  leyenda:[['red','Rojo: +15 V'],['blue','Azul: −15 V'],['black','Negro: GND'],['violet','Violeta: entrada − (INV) y nudo suma'],['green','Verde: salida del integrador'],['yellow','Amarillo: red de condición inicial (ICN)'],['orange','Naranja: OP'],['white','Blanco: interruptor de velocidad'],['gray','Gris: buffer de salida']],
+  entradas:{paso:8,items:[{c:3,txt:'×1'},{c:6,txt:'×10'},{c:9,txt:'×100A'},{c:12,txt:'×100B'},{c:15,txt:'×1000'},{c:18,txt:'Σ'},{c:21,txt:'OP'},{c:30,txt:'+5 V'}]},
+  leyenda:[['red','Rojo: +15 V o +5 V según el punto'],['blue','Azul: −15 V'],['black','Negro: GND'],['salmon','Salmón: entrada − (INV) y nudo suma'],['green','Verde: salida del integrador'],['yellow','Amarillo: red de condición inicial (ICN)'],['salmon','Salmón: OP'],['salmon','Salmón: interruptor de velocidad'],['yellow','Amarillo: buffer de salida']],
   notaTitulo:'Cómo funciona',
-  externos:{'J1:1':[1,'T+'],'J1:2':[1,'T-'],'J1:3':[1,'B-'],'J1:4':[21,'j',2],
+  externos:{'J1:1':[1,'T+'],'J1:2':[1,'T-'],'J1:3':[1,'B-'],'J1:4':[21,'j',2],'J5:1':[30,'j',2],'J5:2':[36,'T-',2],
             'J2:1':[3,'j',2],'J2:2':[6,'j',2],'J2:3':[9,'j',2],'J2:4':[12,'j',2],'J2:5':[15,'j',2],'J2:6':[18,'j',2],
             'J3:1':[34,'a'],'J3:2':[31,'T-'],
             'J4:1':[28,'a'],'J4:2':[28,'a'],'J4:3':[29,'T-'],
@@ -232,50 +232,57 @@ const PARTS=[
   {id:'g18',step:3,type:'wire',pts:[[18,'a'],[18,'T-']],color:'black',net:'GND',info:'Lleva C3 a GND.'},
   {id:'C4',step:3,type:'cap',a:[24,'i'],b:[26,'i'],ref:'C4',code:'104',nets:['-15V','GND'],info:'Desacople de 100 nF de −15 V.'},
   {id:'g26',step:3,type:'wire',pts:[[26,'j'],[26,'B+']],color:'black',net:'GND',info:'Lleva C4 a GND.'},
-  {id:'tB',step:4,type:'wire',pts:[[22,'d'],[23,'d']],color:'gray',net:'OUT_BUF',info:'Une las patas 7 y 6: la mitad B es un seguidor.'},
+  {id:'tB',step:4,type:'wire',pts:[[22,'d'],[23,'d']],color:'yellow',net:'OUT_BUF',info:'Une las patas 7 y 6: la mitad B es un seguidor.'},
   {id:'oT',step:4,type:'wire',pts:[[24,'c'],[19,'c']],color:'green',net:'OUT',info:'Saca la salida del integrador desde la pata 5 (entrada del seguidor) hasta la columna 19, donde se conecta C2.'},
-  {id:'oB',step:4,type:'wire',pts:[[23,'b'],[28,'b']],color:'gray',net:'OUT_BUF',info:'Lleva la salida del seguidor a la columna 28.'},
-  {id:'sOB',step:4,type:'wire',pts:[[28,'a'],{sal:28}],color:'gray',net:'OUT_BUF',info:'Cable de salida (J4) hacia otros módulos o el filtro M6. La columna 28 no tiene huecos en los rieles.'},
-  {id:'wINV',step:5,type:'wire',pts:[[22,'g'],[16,'g']],color:'violet',net:'INV',info:'Lleva la entrada − (pata 2) a la columna 16, común del interruptor de velocidad.'},
+  {id:'oB',step:4,type:'wire',pts:[[23,'b'],[28,'b']],color:'yellow',net:'OUT_BUF',info:'Lleva la salida del seguidor a la columna 28.'},
+  {id:'sOB',step:4,type:'wire',pts:[[28,'a'],{sal:28}],color:'yellow',net:'OUT_BUF',info:'Cable de salida (J4) hacia otros módulos o el filtro M6. La columna 28 no tiene huecos en los rieles.'},
+  {id:'wINV',step:5,type:'wire',pts:[[22,'g'],[16,'g']],color:'salmon',net:'INV',info:'Lleva la entrada − (pata 2) a la columna 16, común del interruptor de velocidad.'},
   {id:'oC1',step:5,type:'wire',pts:[[21,'i'],[18,'i']],color:'green',net:'OUT',info:'Lleva la salida (pata 1) a la columna 18 para C1.'},
   {id:'C1',step:5,type:'cap',a:[14,'h'],b:[18,'h'],ref:'C1',val:'1 µF',code:'1µF',estilo:'poliester',nets:['SWA','OUT'],info:'Condensador de integración de 1 µF (película, sin polaridad): velocidad ×1.'},
   {id:'C2',step:5,type:'cap',a:[16,'d'],b:[19,'d'],ref:'C2',val:'100 nF',code:'100n',estilo:'poliester',nets:['SWC','OUT'],info:'Condensador de integración de 100 nF (película): velocidad ×10.'},
-  {id:'sw1',step:5,type:'wire',pts:[[16,'f'],[14,'f']],color:'white',net:'INV',sw:'VELOCIDAD',info:'Interruptor de velocidad SW1 hecho con un cable: el extremo fijo en <code>16f</code> es la entrada −. En <code>14f</code> usa C1 (×1); en <code>16e</code>, C2 (×10).'},
+  {id:'sw1',step:5,type:'wire',pts:[[16,'f'],[14,'f']],color:'salmon',net:'INV',sw:'VELOCIDAD',info:'Interruptor de velocidad SW1 hecho con un cable: el extremo fijo en <code>16f</code> es la entrada −. En <code>14f</code> usa C1 (×1); en <code>16e</code>, C2 (×10).'},
   {id:'oR7',step:6,type:'wire',pts:[[21,'h'],[29,'h']],color:'green',net:'OUT',info:'Lleva la salida a la columna 29, donde empieza R7.'},
   {id:'R7',step:6,type:'res',a:[29,'g'],b:[34,'g'],ref:'R7',ohm:'10 kΩ',bands:['brown','black','orange','gold'],nets:['OUT','ICN'],info:'R7 (10 kΩ): realimentación del inversor que fija la condición inicial.'},
   {id:'xO',step:6,type:'wire',pts:[[29,'f'],[29,'e']],color:'green',net:'OUT',info:'Sube la salida (pata 1) a la mitad de arriba por la columna 29.'},
   {id:'oT2',step:6,type:'wire',pts:[[29,'d'],[24,'d']],color:'green',net:'OUT',info:'Une la salida con la pata 5 (entrada del seguidor) y con C2.'},
   {id:'R6',step:6,type:'res',a:[34,'c'],b:[34,'f'],ref:'R6',ohm:'10 kΩ',bands:['brown','black','orange','gold'],nets:['IC_IN','ICN'],info:'R6 (10 kΩ): entrada de la condición inicial. Con R7 da ganancia −R7/R6 = −1.'},
   {id:'sIC',step:6,type:'wire',pts:[[34,'a'],{sal:34}],color:'yellow',net:'IC_IN',info:'Cable de COND. INICIAL (J3): viene de la salida −Vic del módulo M2.'},
-  {id:'K1',step:7,type:'dip',c:20,n:16,tab:2,ref:'K1',val:'G5V-2 12V',
-   nets:['OP',null,null,'ICN',null,'INV',null,'GND','INV',null,'GND',null,'SUMIN',null,null,'GND'],
-   info:'Relé DPDT Omron G5V-2 de 12 V. Solo tiene 8 patas (1, 4, 6, 8, 9, 11, 13, 16) en las posiciones de un DIP-16. Bobina entre 1 y 16. Contacto 1: común 4, reposo 6, activado 8. Contacto 2: común 13, reposo 11, activado 9.'},
-  {id:'g20',step:7,type:'wire',pts:[[20,'a',2],[20,'T-',2]],color:'black',net:'GND',info:'Pata 16 (bobina) a GND.'},
-  {id:'g25',step:7,type:'wire',pts:[[25,'a',2],[25,'T-',2]],color:'black',net:'GND',info:'Pata 11 (reposo del contacto 2) a GND: en IC el nudo suma queda a tierra.'},
-  {id:'g27',step:7,type:'wire',pts:[[27,'j',2],[27,'B+',2]],color:'black',net:'GND',info:'Pata 8 (activado del contacto 1) a GND: en OPERAR la red de condición inicial queda a tierra.'},
-  {id:'D1',step:7,type:'diode',an:[24,'i',2],ka:[20,'i',2],ref:'D1',val:'1N4148',nets:{an:'GND',ka:'OP'},info:'Diodo de rueda libre en paralelo con la bobina (cátodo hacia OP): absorbe el pico de tensión al soltar el relé.'},
-  {id:'g24',step:7,type:'wire',pts:[[24,'j',2],[24,'B+',2]],color:'black',net:'GND',info:'Ánodo de D1 a GND.'},
-  {id:'wOP',step:7,type:'wire',pts:[[20,'h',2],[21,'h',2]],color:'orange',net:'OP',info:'Lleva la bobina (pata 1) a la columna 21, donde entra el cable OP desde M1.'},
+  {id:'K1',step:7,type:'dip',c:23,n:16,tab:2,ref:'K1',val:'HQ19F 5 V',
+   kpins:['A1',null,'A2',null,'A3',null,null,'A4','B4',null,null,'B3',null,'B2',null,'B1'],
+   nets:['GND',null,'INV',null,'ICN',null,null,'+5V','COIL_LOW',null,null,'SUMIN',null,'GND',null,'INV'],
+   info:'Relé DPDT. Las posiciones son los terminales del adaptador: fila f = A, fila e = B. Usa cables individuales si el relé no encaja directamente.'},
+  {id:'g25',step:7,type:'wire',pts:[[25,'a',2],[25,'T-',2]],color:'black',net:'GND',info:'B2 a GND: en IC el nudo suma queda a tierra.'},
+  {id:'gRelayA1',step:7,type:'wire',pts:[[23,'j',2],[23,'B+',2]],color:'black',net:'GND',info:'A1 a GND: en OPERAR la red de condición inicial queda a tierra.'},
+  {id:'Q1',step:7,type:'to92',c:34,r:'h',tab:2,flat:1,pins:['S','G','D'],kpins:['1','2','3'],ref:'Q1',val:'2N7000',
+   nets:['GND','OP','COIL_LOW'],info:'2N7000 onsemi, cara plana hacia la fila j. Terminales 1=S, 2=G, 3=D. Conmuta la bobina a tierra.'},
+  {id:'R8',step:7,type:'res',a:[34,'i',2],b:[38,'i',2],ref:'R8',ohm:'100 kΩ',bands:['brown','black','yellow','gold'],
+   nets:['OP','GND'],info:'Mantiene apagado Q1 si OP queda desconectado.'},
+  {id:'D1',step:7,type:'diode',an:[35,'i',2],ka:[30,'i',2],ref:'D1',val:'1N4148',nets:{an:'COIL_LOW',ka:'+5V'},info:'Protege Q1 al apagar la bobina. La franja (cátodo) mira hacia +5 V.'},
+  {id:'g33',step:7,type:'wire',pts:[[33,'j',2],[33,'B+',2]],color:'black',net:'GND',info:'Surtidor de Q1 a GND.'},
+  {id:'g38',step:7,type:'wire',pts:[[38,'j',2],[38,'B+',2]],color:'black',net:'GND',info:'Segundo extremo de R8 a GND.'},
+  {id:'wOP',step:7,type:'wire',pts:[[21,'g',2],[34,'g',2]],color:'salmon',net:'OP',info:'OP del bus entra por 21j y gobierna la compuerta de Q1.'},
+  {id:'wCoil',step:7,type:'wire',pts:[[30,'b',2],[35,'b',2]],color:'green',net:'COIL_LOW',info:'B4 al drenador de Q1, por la columna 35.'},
+  {id:'wCoilBridge',step:7,type:'wire',pts:[[35,'e',2],[35,'f',2]],color:'green',net:'COIL_LOW',info:'Une ambas mitades de la columna 35.'},
   {id:'R1',step:8,type:'res',a:[3,'h',2],b:[3,'c',2],ref:'R1',ohm:'1 MΩ',bands:['brown','black','green','gold'],nets:['IN_X1','SUMIN'],info:'Entrada ×1: 1/(1 MΩ · 1 µF) = 1 por segundo.'},
   {id:'R2',step:8,type:'res',a:[6,'h',2],b:[6,'c',2],ref:'R2',ohm:'100 kΩ',bands:['brown','black','yellow','gold'],nets:['IN_X10','SUMIN'],info:'Entrada ×10.'},
   {id:'R3',step:8,type:'res',a:[9,'h',2],b:[9,'c',2],ref:'R3',ohm:'10 kΩ',bands:['brown','black','orange','gold'],nets:['IN_X100A','SUMIN'],info:'Entrada ×100 A.'},
   {id:'R4',step:8,type:'res',a:[12,'h',2],b:[12,'c',2],ref:'R4',ohm:'10 kΩ',bands:['brown','black','orange','gold'],nets:['IN_X100B','SUMIN'],info:'Entrada ×100 B.'},
   {id:'R5',step:8,type:'res',a:[15,'h',2],b:[15,'c',2],ref:'R5',ohm:'1 kΩ',bands:['brown','black','red','gold'],nets:['IN_X1000','SUMIN'],info:'Entrada ×1000.'},
-  {id:'s1',step:8,type:'wire',pts:[[3,'a',2],[6,'a',2]],color:'violet',net:'SUMIN',info:'Nudo suma: R1–R2.'},
-  {id:'s2',step:8,type:'wire',pts:[[6,'b',2],[9,'b',2]],color:'violet',net:'SUMIN',info:'Nudo suma: R2–R3.'},
-  {id:'s3',step:8,type:'wire',pts:[[9,'a',2],[12,'a',2]],color:'violet',net:'SUMIN',info:'Nudo suma: R3–R4.'},
-  {id:'s4',step:8,type:'wire',pts:[[12,'b',2],[15,'b',2]],color:'violet',net:'SUMIN',info:'Nudo suma: R4–R5.'},
-  {id:'s5',step:8,type:'wire',pts:[[15,'a',2],[18,'a',2]],color:'violet',net:'SUMIN',info:'Lleva el nudo suma a la columna 18.'},
-  {id:'s6',step:8,type:'wire',pts:[[18,'e',2],[18,'f',2]],color:'violet',net:'SUMIN',info:'Baja el nudo suma para la entrada directa Σ (en P2·18j).'},
-  {id:'s7',step:8,type:'wire',pts:[[18,'b',2],[23,'b',2]],color:'violet',net:'SUMIN',info:'Nudo suma a la pata 13 del relé (común del contacto 2).'},
-  {id:'iT',step:9,type:'wire',pts:[[27,'c',2],[22,'c',2]],color:'violet',net:'INV',info:'Saca la pata 9 (activado del contacto 2) hacia la columna 22.'},
-  {id:'iB',step:9,type:'wire',pts:[[25,'i',2],[31,'i',2]],color:'violet',net:'INV',info:'Saca la pata 6 (reposo del contacto 1) hacia la columna 31.'},
-  {id:'iJ',step:9,type:'wire',pts:[[31,'f',2],[31,'e',2]],color:'violet',net:'INV',info:'Sube INV a la mitad de arriba.'},
-  {id:'iD',step:9,type:'wire',pts:[[31,'d',2],[27,'d',2]],color:'violet',net:'INV',info:'Une las patas 6 y 9 del relé: las dos son INV.'},
-  {id:'cH',step:9,type:'wire',pts:[[23,'h',2],[29,'h',2]],color:'yellow',net:'ICN',info:'Saca la pata 4 (común del contacto 1, nudo ICN) hacia la columna 29.'},
+  {id:'s1',step:8,type:'wire',pts:[[3,'a',2],[6,'a',2]],color:'salmon',net:'SUMIN',info:'Nudo suma: R1–R2.'},
+  {id:'s2',step:8,type:'wire',pts:[[6,'b',2],[9,'b',2]],color:'salmon',net:'SUMIN',info:'Nudo suma: R2–R3.'},
+  {id:'s3',step:8,type:'wire',pts:[[9,'a',2],[12,'a',2]],color:'salmon',net:'SUMIN',info:'Nudo suma: R3–R4.'},
+  {id:'s4',step:8,type:'wire',pts:[[12,'b',2],[15,'b',2]],color:'salmon',net:'SUMIN',info:'Nudo suma: R4–R5.'},
+  {id:'s5',step:8,type:'wire',pts:[[15,'a',2],[18,'a',2]],color:'salmon',net:'SUMIN',info:'Lleva el nudo suma a la columna 18.'},
+  {id:'s6',step:8,type:'wire',pts:[[18,'e',2],[18,'f',2]],color:'salmon',net:'SUMIN',info:'Baja el nudo suma para la entrada directa Σ (en P2·18j).'},
+  {id:'s7',step:8,type:'wire',pts:[[18,'b',2],[27,'b',2]],color:'salmon',net:'SUMIN',info:'Nudo suma a la B3 del relé (común del contacto 2).'},
+  {id:'iT',step:9,type:'wire',pts:[[23,'c',2],[22,'c',2]],color:'salmon',net:'INV',info:'Saca B1 (activado del contacto 2) hacia la columna 22.'},
+  {id:'iB',step:9,type:'wire',pts:[[25,'i',2],[31,'i',2]],color:'salmon',net:'INV',info:'Saca A2 (reposo del contacto 1) hacia la columna 31.'},
+  {id:'iJ',step:9,type:'wire',pts:[[31,'f',2],[31,'e',2]],color:'salmon',net:'INV',info:'Sube INV a la mitad de arriba.'},
+  {id:'iD',step:9,type:'wire',pts:[[31,'d',2],[23,'d',2]],color:'salmon',net:'INV',info:'Une A2 y B1 del relé: las dos son INV.'},
+  {id:'cH',step:9,type:'wire',pts:[[27,'h',2],[29,'h',2]],color:'yellow',net:'ICN',info:'Saca A3 (común del contacto 1, nudo ICN) hacia la columna 29.'},
   {id:'cJ',step:9,type:'wire',pts:[[29,'f',2],[29,'e',2]],color:'yellow',net:'ICN',info:'Sube ICN a la mitad de arriba.'},
   {id:'cB',step:9,type:'wire',pts:[[29,'b',2],[34,'b',2]],color:'yellow',net:'ICN',info:'Lleva ICN a la columna 34.'},
-  {id:'uINV',step:10,type:'wire',pts:[[22,'a',2],[22,'j']],color:'violet',net:'INV',info:'INV de la protoboard 2 a la 1: llega a la columna de la pata 2 del LF412. La columna 22 no tiene huecos en los rieles.'},
+  {id:'uINV',step:10,type:'wire',pts:[[22,'a',2],[22,'j']],color:'salmon',net:'INV',info:'INV de la protoboard 2 a la 1: llega a la columna de la pata 2 del LF412. La columna 22 no tiene huecos en los rieles.'},
   {id:'uICN',step:10,type:'wire',pts:[[34,'a',2],[34,'j']],color:'yellow',net:'ICN',info:'ICN de la protoboard 2 a la 1: llega a la columna de R6 y R7.'},
   {id:'f1',step:11,type:'wire',pts:[{fuente:'T+'},[1,'T+']],color:'red',net:'+15V',info:'+15 V de la fuente (o del bus de M1).'},
   {id:'f2',step:11,type:'wire',pts:[{fuente:'T-'},[1,'T-']],color:'black',net:'GND',info:'COM de la fuente = GND.'},
@@ -289,23 +296,23 @@ const STEPS=[
  {t:'LF412 y alimentación (P1)',body:'U1 con la <b>muesca a la izquierda</b>: pata 1 en <code>P1·21f</code>, pata 4 en <code>P1·24f</code>, pata 5 en <code>P1·24e</code>, pata 8 en <code>P1·21e</code>. Rojo de <code>21a</code>, negro de <code>23j</code> (pata 3) y azul de <code>24j</code>. C3 (104) en <code>18b–21b</code> con el negro de <code>18a</code>; C4 (104) en <code>24i–26i</code> con el negro de <code>26j</code>.',
   pin:[['dip',8,0,'Muesca a la izquierda','LF412'],['cap','104',false,'104 = 100 nF']],
   why:'La entrada + (pata 3) a GND convierte la entrada − en una tierra virtual: cada entrada aporta una corriente V<sub>i</sub>/R<sub>i</sub> que carga el condensador.'},
- {t:'Buffer de salida (P1)',body:'Gris corto <code>22d–23d</code> (patas 7 y 6). Verde de <code>24c</code> a <code>19c</code> (salida del integrador, por la pata 5). Gris de <code>23b</code> a <code>28b</code> y cable de salida J4 desde <code>28a</code>.',
+ {t:'Buffer de salida (P1)',body:'Amarillo corto <code>22d–23d</code> (patas 7 y 6). Verde de <code>24c</code> a <code>19c</code> (salida del integrador, por la pata 5). Amarillo de <code>23b</code> a <code>28b</code> y cable de salida J4 desde <code>28a</code>.',
   why:'La mitad B copia la salida del integrador: así, lo que conectes a la salida no le quita carga al condensador.'},
- {t:'Condensadores de integración y SW1 (P1)',body:'Violeta de <code>22g</code> a <code>16g</code> (entrada −). Verde de <code>21i</code> a <code>18i</code> (salida). C1 (1 µF de película) en <code>14h–18h</code> y C2 (100 nF de película) en <code>16d–19d</code>. El cable blanco con un extremo fijo en <code>16f</code> es SW1: en <code>14f</code> usa C1 (×1); en <code>16e</code>, C2 (×10).',
+ {t:'Condensadores de integración y SW1 (P1)',body:'Salmón de <code>22g</code> a <code>16g</code> (entrada −). Verde de <code>21i</code> a <code>18i</code> (salida). C1 (1 µF de película) en <code>14h–18h</code> y C2 (100 nF de película) en <code>16d–19d</code>. El cable salmón con un extremo fijo en <code>16f</code> es SW1: en <code>14f</code> usa C1 (×1); en <code>16e</code>, C2 (×10).',
   why:'El condensador entre la salida y la entrada − es lo que integra: V<sub>sal</sub> = −(1/C)∫ i dt. Usa condensadores de película (poliéster o polipropileno), no cerámicos ni electrolíticos: se descargan menos y son más estables.'},
  {t:'Red de condición inicial (P1)',body:'Verde de <code>21h</code> a <code>29h</code>. R7 (10 kΩ) en <code>29g–34g</code>. Une la salida con la mitad de arriba: puente <code>29f–29e</code> y verde <code>29d–24d</code>. R6 (10 kΩ) <b>de pie sobre la canaleta</b>, de <code>34c</code> a <code>34f</code>. El cable COND. INICIAL (desde M2) entra por <code>34a</code>.',
   why:'En IC el relé une ICN con la entrada −: el amplificador queda como inversor con ganancia −R7/R6 = −1 y la salida se va a −V<sub>IC</sub>, cargando el condensador con ese voltaje.'},
- {t:'Relé y diodo (P2)',body:'K1 (G5V-2) sobre la canaleta con la <b>marca de la bobina a la izquierda</b>: pata 1 en <code>P2·20f</code>, 16 en <code>P2·20e</code>, 8 en <code>P2·27f</code>, 9 en <code>P2·27e</code>. Tiene solo 8 patas: las posiciones vacías del dibujo quedan libres. Negros de <code>20a</code>, <code>25a</code> y <code>27j</code> a GND. D1 (1N4148) con la <b>franja en <code>20i</code></b> y el otro extremo en <code>24i</code>, con el negro de <code>24j</code>. Naranja <code>20h–21h</code>: el cable OP de M1 entra por <code>P2·21j</code>.',
-  pin:[['diode',null,false,'Franja = cátodo, hacia OP']],
-  why:'Comprueba el pinout con la hoja de datos de Omron: bobina 1–16; contacto 1 con común 4, reposo 6 y activado 8; contacto 2 con común 13, reposo 11 y activado 9.'},
- {t:'Entradas y nudo suma (P2)',body:'Las cinco resistencias van <b>de pie sobre la canaleta</b>, de la fila h a la c: R1 (1 MΩ: café, negro, verde) en <code>3</code>, R2 (100 kΩ: café, negro, amarillo) en <code>6</code>, R3 y R4 (10 kΩ) en <code>9</code> y <code>12</code>, R5 (1 kΩ) en <code>15</code>. Violetas en zigzag: <code>3a–6a</code>, <code>6b–9b</code>, <code>9a–12a</code>, <code>12b–15b</code>, <code>15a–18a</code>, puente <code>18e–18f</code> y <code>18b–23b</code> hasta la pata 13 del relé. Las entradas se enchufan en la fila j.',
+ {t:'Relé y mando de 5 V (P2)',body:'Con el relé identificado por debajo, conecta sus patas a los terminales del adaptador. Fila f, A1/A2/A3/A4 en <code>23f/25f/27f/30f</code>. Fila e, B1/B2/B3/B4 en <code>23e/25e/27e/30e</code>. Si el relé no encaja en la canaleta, usa cables individuales. Q1 (2N7000 onsemi) con cara plana hacia la fila j: <code>33h</code> S, <code>34h</code> G, <code>35h</code> D. R8 (100 kΩ) en <code>34i–38i</code>. D1 en <code>35i–30i</code>, franja en <code>30i</code>. Negros de <code>25a</code>, <code>23j</code>, <code>33j</code> y <code>38j</code> a sus rieles GND. Salmón de <code>21g</code> a <code>34g</code>. Verdes de <code>30b</code> a <code>35b</code> y <code>35e</code> a <code>35f</code>.',
+  pin:[['diode',null,false,'Franja = cátodo, hacia +5 V']],
+  why:'OP de 12 V gobierna Q1. La bobina HQ19F toma unos 41 mA de la fuente regulada de 5 V.'},
+ {t:'Entradas y nudo suma (P2)',body:'Las cinco resistencias van <b>de pie sobre la canaleta</b>, de la fila h a la c: R1 (1 MΩ: café, negro, verde) en <code>3</code>, R2 (100 kΩ: café, negro, amarillo) en <code>6</code>, R3 y R4 (10 kΩ) en <code>9</code> y <code>12</code>, R5 (1 kΩ) en <code>15</code>. Salmones en zigzag: <code>3a–6a</code>, <code>6b–9b</code>, <code>9a–12a</code>, <code>12b–15b</code>, <code>15a–18a</code>, puente <code>18e–18f</code> y <code>18b–27b</code> hasta la B3 del relé. Las entradas se enchufan en la fila j.',
   why:'Peso de cada entrada = 1/(R<sub>i</sub>·C): con 1 µF, 1 MΩ da ×1, 100 kΩ ×10, 10 kΩ ×100 y 1 kΩ ×1000. La entrada Σ (P2·18j) entra directa al nudo suma.'},
- {t:'INV e ICN en el relé (P2)',body:'INV: violeta <code>27c–22c</code> (pata 9), violeta <code>25i–31i</code> (pata 6), puente <code>31f–31e</code> y violeta <code>31d–27d</code>. ICN: amarillo <code>23h–29h</code> (pata 4), puente <code>29f–29e</code> y amarillo <code>29b–34b</code>.',
-  why:'Las patas 6 y 9 llevan las dos a INV: en reposo el contacto 1 une ICN con INV, y activado el contacto 2 une el nudo suma con INV.'},
- {t:'Cables entre protoboards',body:'Violeta de <code>P2·22a</code> a <code>P1·22j</code> (INV a la pata 2) y amarillo de <code>P2·34a</code> a <code>P1·34j</code> (ICN a R6 y R7).',
+ {t:'INV e ICN en el relé (P2)',body:'INV: salmón <code>23c–22c</code> (B1), salmón <code>25i–31i</code> (A2), puente <code>31f–31e</code> y salmón <code>31d–23d</code>. ICN: amarillo <code>27h–29h</code> (A3), puente <code>29f–29e</code> y amarillo <code>29b–34b</code>.',
+  why:'A2 y B1 llevan las dos a INV: en reposo el contacto 1 une ICN con INV, y activado el contacto 2 une el nudo suma con INV.'},
+ {t:'Cables entre protoboards',body:'Salmón de <code>P2·22a</code> a <code>P1·22j</code> (INV a la pata 2) y amarillo de <code>P2·34a</code> a <code>P1·34j</code> (ICN a R6 y R7).',
   why:'Las columnas 22 y 34 no tienen huecos en los rieles: los cables pasan por encima de los cuatro rieles sin tocarlos.'},
- {t:'Conecta la fuente',body:'<b>Con la fuente apagada</b>, ajusta ±15 V con límite de 0,1 A y conéctala a los rieles de P1 (o conecta el bus de M1). Conecta también el cable OP de M1 en <code>P2·21j</code>.',
-  why:'El LF412 consume unos 5 mA. La bobina del relé (unos 42 mA) se alimenta de OP, no de estos rieles.'},
+ {t:'Conecta la fuente',body:'<b>Con la fuente apagada</b>, ajusta ±15 V con límite de 0,1 A y conéctala a los rieles de P1 (o conecta el bus de M1). Conecta OP de M1 en <code>P2·21j</code>, +5 V regulados en <code>P2·30j</code> y el negativo de esa fuente al riel GND superior de P2 en la columna <code>36</code>.',
+  why:'El LF412 consume unos 5 mA. La bobina toma unos 41 mA del suministro de 5 V, con GND común al bus de M1.'},
  {t:'Prueba',test:true,body:'Pon +2,00 V en COND. INICIAL (desde M2) y +1,00 V en la entrada ×1. Cambia entre IC y OPERAR desde M1:'},
 ];
 // DATOS-FIN
@@ -318,8 +325,8 @@ const rielesDe=b=>Array.isArray(CONFIG.rieles)?(CONFIG.rieles[(b||1)-1]||{}):(CO
 const cx=c=>BX+24+(c-1)*P;
 const ROW={'T-':108,'T+':126,a:162,b:180,c:198,d:216,e:234,f:288,g:306,h:324,i:342,j:360,'B-':396,'B+':414};
 const railHole=c=>(((c-(CONFIG.huecoRiel0??4))%6)+6)%6!==0;
-const C={red:'#d7263d',black:'#202124',green:'#2e9b4f',yellow:'#f2c230',orange:'#f08a24',blue:'#2f6fdc',violet:'#8e44c9',white:'#f7f7f4',gray:'#8a9199',brown:'#7b4a24'};
-const CNAME={red:'rojo',black:'negro',green:'verde',yellow:'amarillo',orange:'naranja',blue:'azul',violet:'violeta',white:'blanco',gray:'gris',brown:'café'};
+const C={red:'#d7263d',black:'#202124',green:'#2e9b4f',yellow:'#f2c230',orange:'#f08a24',blue:'#2f6fdc',violet:'#8e44c9',white:'#f7f7f4',gray:'#8a9199',brown:'#7b4a24',salmon:'#fa8072'};
+const CNAME={red:'rojo',black:'negro',green:'verde',yellow:'amarillo',orange:'naranja',blue:'azul',violet:'violeta',white:'blanco',gray:'gris',brown:'café',salmon:'salmón'};
 const BAND={black:'#1b1b1b',brown:'#7b4a24',red:'#cc2a2f',orange:'#e8731a',yellow:'#e6c21a',green:'#2e8b3a',blue:'#2c5fd0',violet:'#7d3fb0',gray:'#8f8f8f',white:'#f5f5f5',gold:'#c8a03c',silver:'#b8bcc2'};
 const BANDN={black:'negro',brown:'café',red:'rojo',orange:'naranja',yellow:'amarillo',green:'verde',blue:'azul',violet:'violeta',gray:'gris',white:'blanco',gold:'dorado',silver:'plateado'};
 const RAILN={'T+':'riel sup. +','T-':'riel sup. −','B-':'riel inf. −','B+':'riel inf. +'};
@@ -490,7 +497,7 @@ function renderPot(p){
 function renderDIP(p){
   const h=p.n/2,dy=dyB(p.tab),x0=cx(p.c)-9,x1=cx(p.c+h-1)+9,y0=ROW.e-5+dy,y1=ROW.f+5+dy,ym=(y0+y1)/2;
   let s=`<g class="drop" filter="url(#sh)"><rect x="${x0}" y="${y0}" width="${x1-x0}" height="${y1-y0}" rx="3" fill="#1d1e21"/><path d="M${x0} ${ym-7} A7 7 0 0 1 ${x0} ${ym+7}" fill="#3a3c41"/><circle cx="${cx(p.c)}" cy="${y1-11}" r="2.6" fill="#55585f"/>`;
-  for(let i=1;i<=p.n;i++){const q=hp(dipHole(p,i));s+=`<rect x="${q.x-3}" y="${i<=h?y1-3:y0-1}" width="6" height="4" fill="#b8bcc2"/>`}
+  for(let i=1;i<=p.n;i++){if(p.kpins&&!p.kpins[i-1]) continue;const q=hp(dipHole(p,i));s+=`<rect x="${q.x-3}" y="${i<=h?y1-3:y0-1}" width="6" height="4" fill="#b8bcc2"/>`}
   s+=`<text x="${(x0+x1)/2}" y="${ym+4}" text-anchor="middle" font-size="10" font-weight="700" fill="#e8eaed">${p.val||''}</text>`;
   return s+`</g>`;
 }
@@ -587,11 +594,11 @@ function holesOf(p){
   if(p.type==='modulo') return moduloPines(p).map(x=>x.hole);
   if(p.type==='diode'||p.type==='led') return [p.an,p.ka];
   if(p.type==='elec') return [p.pos,p.neg];
-  if(p.type==='dip') return Array.from({length:p.n},(_,i)=>dipHole(p,i+1));
+  if(p.type==='dip') return Array.from({length:p.n},(_,i)=>p.kpins&&!p.kpins[i]?null:dipHole(p,i+1)).filter(Boolean);
   return wireEnds(p).filter(Array.isArray);
 }
 function tagPos(p){
-  if(['to92','to126','to220','pot'].includes(p.type)){const q=hp([p.c,p.r,p.tab]);return {x:q.x,y:isTop(p.r)?q.y-23:q.y+25}}
+  if(['to92','to126','to220','pot'].includes(p.type)){const q=hp([p.c,p.r,p.tab]);return {x:q.x,y:p.id==='Q1'?q.y-26:isTop(p.r)?q.y-23:q.y+25}}
   if(p.type==='modulo'){const k=moduloCaja(p,vistaDe(p)!=='bloque');return {x:(k.x0+k.x1)/2,y:k.y0-10}}
   if(p.type==='dip'){return {x:(cx(p.c)+cx(p.c+p.n/2-1))/2,y:ROW.f+24+dyB(p.tab)}}
   const h=holesOf(p);const a=hp(h[0]),b=hp(h[1]);const top=isTop(h[0][1]);
@@ -611,7 +618,7 @@ function patasDe(p){
   if(p.type==='res'||p.type==='cap'||p.type==='xtal') return [['1',p.a,p.nets[0]],['2',p.b,p.nets[1]]];
   if(p.type==='diode'||p.type==='led') return [['A',p.an,p.nets.an],['K',p.ka,p.nets.ka]];
   if(p.type==='elec') return [['+',p.pos,p.nets.pos],['−',p.neg,p.nets.neg]];
-  if(p.type==='dip') return p.nets.map((n,i)=>[String(i+1),dipHole(p,i+1),n]);
+  if(p.type==='dip') return p.nets.map((n,i)=>[p.kpins ? p.kpins[i] : String(i+1),dipHole(p,i+1),n]).filter(([pin])=>pin);
   return wireEnds(p).map(e=>['extremo',e,p.net]);
 }
 function nombrePieza(p){return p.ref?`${p.ref} ${p.val||p.ohm||''}`.trim():`cable ${CNAME[p.color]||''}`.trim()}
@@ -721,6 +728,7 @@ function connRow(p){
   if(p.type==='cap') return [`<b>${p.ref}</b> ${p.val||codigoCap(p.code)}${p.code?` <span class="note">(${p.code})</span>`:''}`,`${hn(p.a)} – ${hn(p.b)}`,`${nn(p.nets[0])} – ${nn(p.nets[1])}`];
   if(p.type==='diode'||p.type==='led') return [`<b>${p.ref}</b> ${p.val||''}`,`A ${hn(p.an)} · K ${hn(p.ka)}`,`${nn(p.nets.an)} → ${nn(p.nets.ka)}`];
   if(p.type==='elec') return [`<b>${p.ref}</b> ${p.val||''}`,`+ ${hn(p.pos)} · − ${hn(p.neg)}`,`${nn(p.nets.pos)} / ${nn(p.nets.neg)}`];
+  if(p.type==='dip'&&p.kpins) return [`<b>${p.ref}</b> ${p.val}`,patasDe(p).map(([pin,h])=>`${pin}: ${hn(h)}`).join(' · ')];
   if(p.type==='dip') return [`<b>${p.ref}</b> ${p.val||''}`,`pata 1 en ${hn(dipHole(p,1))} · pata ${p.n} en ${hn(dipHole(p,p.n))}`,p.nets.map((n,i)=>`${i+1}:${nn(n)}`).join(' ')];
   return [`${sw}cable ${CNAME[p.color]||''}`,wireEnds(p).map(hn).join(' – '),nn(p.net)];
 }
@@ -803,5 +811,17 @@ document.getElementById('labels').addEventListener('change',e=>{labelsOn=e.targe
 document.addEventListener('keydown',e=>{if(e.key==='Escape')cerrarFicha()});
 svg.addEventListener('click',()=>cerrarFicha());
 document.addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('input,button'))return;if(e.key==='ArrowRight'){stop();go(cur+1)}if(e.key==='ArrowLeft'){stop();go(cur-1)}});
-go(1,false);
+const start = new URLSearchParams(location.hash.slice(1));
+labelsOn = start.get('etiquetas') === '1';
+document.getElementById('labels').checked = labelsOn;
+go(Number(start.get('paso')) || 1,false);
+if(start.get('captura') === '1') {
+  if(STEPS[cur-1].test) go(cur-1,false);
+  document.getElementById('psu')?.remove();
+  if(start.get('etiquetas') !== '1') document.getElementById('tags')?.remove();
+  for(const p of PARTS) if(p.type==='wire' && p.pts.some(q=>q?.fuente)) p.el.style.display='none';
+  ringsL.remove();
+  Object.assign(svg.style,{position:'fixed',left:0,top:0,zIndex:9999,width:VBW+'px',
+    height:VYH+'px',maxWidth:'none',background:getComputedStyle(document.body).getPropertyValue('--bench')});
+}
 </script>

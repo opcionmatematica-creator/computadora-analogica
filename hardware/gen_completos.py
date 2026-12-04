@@ -26,6 +26,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 from schlib import Design, pin_outward  # noqa: E402
+import hq19f
 import gen_schematics as GS  # noqa: E402
 from gen_schematics import FP, HDR, G, OPAMP, place2  # noqa: E402
 
@@ -45,7 +46,8 @@ def sub(name, pins, params=None):
 
 LF412 = sub("LF412", "1=1 2=2 3=3 4=4 5=5 6=6 7=7 8=8")
 AD633 = sub("AD633", "1=1 2=2 3=3 4=4 5=5 6=6 7=7 8=8")
-RELAY = sub("G5V2", "1=1 4=4 6=6 8=8 9=9 11=11 13=13 16=16")
+RELAY = sub("HQ19F", "A4=1 A3=4 A2=6 A1=8 B1=9 B2=11 B3=13 B4=16")
+DRIVER = sub("M3_2N7000", "1=1 2=2 3=3")
 D1N4148 = {"Sim.Library": LIB, "Sim.Name": "1N4148", "Sim.Device": "D", "Sim.Pins": "1=K 2=A"}
 
 
@@ -287,7 +289,7 @@ def m2(h):
 # --------------------------------------------------------------------------
 # M3  Integrador sumador con condición inicial y relé
 # --------------------------------------------------------------------------
-def m3(h):
+def m3(h, d):
     s = h
     J1 = h.header("J1", 4, 25.4, 55.88, "BUS")
     h.rails_pins(J1, ("+15V", "GND", "-15V"))
@@ -314,22 +316,38 @@ def m3(h):
     h.source("V3", J2[0], "DC", "dc=1", "1 V")
     # relé
     kx, ky = 101.6, 106.68
-    s.place("K1", "Relay:G5V-2", "G5V-2 12V", kx, ky, props=h.m(RELAY, {"Footprint": FP["RELAY"]}))
-    k = {n: s.pin("K1", n) for n in (1, 4, 6, 8, 9, 11, 13, 16)}
-    s.wire((trunk_x, sum_y), (k[13][0], sum_y), k[13])                       # SUMIN -> COM2
-    s.stub("K1", 16, G, power="GND")
-    s.stub("K1", 8, G, power="GND")
-    s.stub("K1", 11, G, power="GND")
+    s.place("K1", hq19f.symbol(d), "HQ19F 5V", kx, ky, props=h.m(RELAY))
+    k = {n: s.pin("K1", pin) for n, pin in hq19f.PINS.items()}
+    s.wire((trunk_x, sum_y), (k[13][0], sum_y), k[13])
+    s.stub("K1", "A4", 10.16, power="+5V")
+    s.stub("K1", "A1", G, power="GND")
+    s.stub("K1", "B2", G, power="GND")
     inv_y = 88.9
-    s.wire(k[6], (k[6][0], inv_y), (k[9][0], inv_y), k[9])                   # NC1 y NO2 = INV
-    # diodo en la bobina y línea OP desde el bus
-    dx = k[1][0] - 7.62
+    s.wire(k[6], (k[6][0], inv_y), (k[9][0], inv_y), k[9])
+    dx = 83.82
     a, b = place2(s.s, "D1", "Diode:1N4148", "1N4148", dx, ky, 1, FP["D"], props=h.m(D1N4148))
     s.wire(a, (dx, k[1][1]), k[1])
     s.wire(b, (dx, k[16][1]), k[16])
+
+    j5 = h.header("J5", 2, 106.68, 60.96, "5 V REGULADOS")
+    if h.sim:
+        h.source("V6", j5[0], "DC", "dc=5", "5 V regulados")
+        s.stub("V6", 1, G, power="+5V")
+    else:
+        h.rails_pins(j5, ("+5V", "GND"))
+        GS.pwr_flags(s.s, 132.08, 53.34, ("+5V",))
+    s.place("Q1", hq19f.MOSFET, "2N7000", 69.85, 68.58,
+            props=h.m(DRIVER, {"Footprint": hq19f.MOSFET_FP}))
+    s.stub("Q1", 1, G, power="GND")
+    drain = s.pin("Q1", 3)
+    s.wire(drain, (drain[0], 55.88), (81.28, 55.88), (81.28, k[16][1]), (dx, k[16][1]))
     op = J1[3]
-    s.wire(op, (dx, op[1]), (dx, k[1][1]))
-    h.source("V4", op, "PWL", 'pwl="0 0 0.5 0 0.501 12 3 12"', "OP: 0 V -> 12 V en t = 0.5 s")
+    gate = s.pin("Q1", 2)
+    s.wire(op, (50.8, op[1]), (50.8, gate[1]), gate)
+    rtop, rbottom = place2(s.s, "R8", "Device:R", "100k", 55.88, 76.2, 1, FP["R"])
+    s.wire(rtop, (rtop[0], gate[1]))
+    s.stub("R8", 2, G, power="GND")
+    h.source("V4", op, "PWL", 'pwl="0 0 0.5 0 0.501 12 3 12"', "OP: 0 V → 12 V")
     # integrador U1A, selector de velocidad y condensadores
     s.place("U1", OPAMP, "LF412", 152.4, 86.36, unit=1, props=h.m(LF412, {"Footprint": FP["DIP8"]}))
     s.stub("U1", 3, G, power="GND", unit=1)
@@ -381,7 +399,7 @@ def m3(h):
     # puntos de prueba
     h.tp("TP1", "TP1 entrada", (J2[0][0] + 10.16, J2[0][1]), what="Entrada IN_X1 (1 MΩ, k = 1/s)",
          expect="1 V constante")
-    h.tp("TP2", "TP2 OP", (dx, op[1] + 12.7), up="left", L=5.08, what="Control OP del relé",
+    h.tp("TP2", "TP2 OP", (50.8, gate[1]), up="left", L=5.08, what="Control OP del relé",
          expect="0 V (IC) hasta t = 0.5 s; luego 12 V (OPERAR)")
     h.tp("TP3", "TP3 INV", (120.65, inv_y), what="Entrada inversora del integrador (tierra virtual)",
          expect="≈ 0 V todo el tiempo")
@@ -629,7 +647,7 @@ MODULES = {
 
 
 def draw(fn, d, h):
-    if fn is m7:
+    if fn in (m3, m7):
         fn(h, d)
     else:
         fn(h)

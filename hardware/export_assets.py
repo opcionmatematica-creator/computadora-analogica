@@ -97,9 +97,9 @@ def sim_zip(folder, wid):
     os.makedirs(out, exist_ok=True)
     with zipfile.ZipFile(os.path.join(out, "simulacion_kicad.zip"), "w", zipfile.ZIP_DEFLATED) as z:
         z.write(os.path.join(kdir, "modelos.lib"), "modelos.lib")
-        for f in glob.glob(os.path.join(kdir, folder, "*")):
-            if os.path.isfile(f) and not f.endswith(".png"):
-                z.write(f, os.path.join(folder, os.path.basename(f)))
+        for f in glob.glob(os.path.join(kdir, folder, "**", "*"), recursive=True):
+            if os.path.isfile(f) and not f.endswith(".png") and not os.path.basename(f).startswith("."):
+                z.write(f, os.path.relpath(f, kdir))
 
 
 def export(mod, png=False):
@@ -128,7 +128,8 @@ def export(mod, png=False):
         "--fields", "Reference,Value,Footprint,${QUANTITY}", "--group-by", "Value,Footprint",
         "--labels", "Referencias,Valor,Huella,Cantidad", sch)
     pcb = os.path.join(pdir, mod + ".kicad_pcb")
-    if os.path.exists(pcb):
+    legacy_pcb = mod == "m3_integrador" and "HQ19F" in open(sch, encoding="utf-8").read()
+    if os.path.exists(pcb) and not legacy_pcb:
         run("pcb", "export", "svg", "--mode-single", "--fit-page-to-board", "--exclude-drawing-sheet",
             "-l", "B.Cu,F.Cu,F.Mask,F.SilkS,Edge.Cuts", "-o", os.path.join(out, "pcb_top.svg"), pcb)
         run("pcb", "export", "glb", "--subst-models", "--include-tracks", "--include-pads",
@@ -136,6 +137,8 @@ def export(mod, png=False):
             "-o", os.path.join(out, "placa.glb"), pcb)
     with zipfile.ZipFile(os.path.join(out, "kicad.zip"), "w", zipfile.ZIP_DEFLATED) as z:
         for f in glob.glob(os.path.join(pdir, "**", "*"), recursive=True):
+            if legacy_pcb and f.endswith(".kicad_pcb"):
+                continue
             if os.path.isfile(f) and not any(x in f for x in (".schgen", ".pcbgen", "-backups", ".history", "~")):
                 z.write(f, os.path.relpath(f, pdir))
     if png:

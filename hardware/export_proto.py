@@ -9,12 +9,17 @@ import glob
 import json
 import os
 import subprocess
+import shutil
 import tempfile
 import xml.etree.ElementTree as ET
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 CLI = os.path.join(os.environ.get("LOCALAPPDATA", ""), "Programs", "KiCad", "10.0", "bin", "kicad-cli.exe")
+
+
+if not os.path.exists(CLI):
+    CLI = shutil.which("kicad-cli") or "kicad-cli"
 
 
 def export(pdir):

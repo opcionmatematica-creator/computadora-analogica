@@ -207,6 +207,10 @@ export function protoWireList(prog, geo) {
     const g = geo[ID[key(inst)]], it = (t[0] === "s" ? g.sal : g.ent).find(i => i.c === t[1]);
     return `${it ? it.txt.replace(/[←→]/g, "").trim() : pin} (columna ${t[1]}, ${t[0] === "s" ? "arriba" : "abajo"})`;
   };
-  return wiresOf(prog).map(([fi, fp, ti, tp, lab]) =>
+  const cables = wiresOf(prog).map(([fi, fp, ti, tp, lab]) =>
     `${fi === "GND" ? "GND (riel negro)" : nm(fi) + " · " + where(fi, fp)}  →  ${nm(ti)} · ${where(ti, tp)}${lab ? "   (" + lab + ")" : ""}`);
+  for (const inst of GRIDS[prog].flat().filter(i => key(i) === "m3")) {
+    cables.push(`Fuente regulada +5 V → ${nm(inst)} · P2, 30j. Negativo al riel GND superior de P2.`);
+  }
+  return cables;
 }

@@ -216,7 +216,7 @@ const CONFIG={
        flujo:[[[6,'T+'],[6,'a'],[6,'c'],[8,'c'],[8,'b'],[10,'b'],[10,'d'],[14,'d'],[14,'b'],[15,'b'],[15,'a'],[15,'T-']],[[10,'b'],[10,'a'],{sal:10,y:44}]],
        texto:'OP pasa a +12 V: los relés de todos los integradores se activan a la vez, las entradas se conectan y la integración arranca. El LED amarillo OPERAR se enciende.'},
     ],
-    nota:'Valores calculados: I<sub>D1</sub> = (15 − 2,1) V / 4,7 kΩ ≈ 2,7 mA; I<sub>D2</sub> = (15 − 1,9) V / 4,7 kΩ ≈ 2,8 mA; I<sub>D3</sub> = (12 − 2,1) V / 1 kΩ ≈ 9,9 mA. Cada relé G5V-2 de 12 V consume unos 42 mA (bobina de 288 Ω, hoja de datos de Omron): con tres integradores, OP entrega unos 135 mA.',
+    nota:'Valores calculados: I<sub>D1</sub> = (15 − 2,1) V / 4,7 kΩ ≈ 2,7 mA; I<sub>D2</sub> = (15 − 1,9) V / 4,7 kΩ ≈ 2,8 mA; I<sub>D3</sub> = (12 − 2,1) V / 1 kΩ ≈ 9,9 mA. En la versión HQ19F, cada entrada OP consume unos 0,12 mA por su resistencia de 100 kΩ. Cada bobina se alimenta desde 5 V externos y consume unos 41 mA.',
     alerta:'El L7812 necesita unos 2 V de margen: con 15 V a la entrada da 12 V justos. Con tres relés disipa (15 − 12) V × 0,135 A ≈ 0,4 W: se entibia, pero no necesita disipador. Pon el límite de +15 V en 0,3 A para que los relés arranquen.'},
 };
 const PARTS=[
@@ -230,7 +230,7 @@ const PARTS=[
   {id:'C2',step:3,type:'elec',pos:[25,'h'],neg:[27,'h'],ref:'C2',val:'100 µF',v:'25 V',nets:{pos:'GND',neg:'-15V'},info:'Filtro de −15 V. Ojo: aquí el <b>positivo va a GND</b>, porque GND es el punto más positivo de los dos.'},
   {id:'g25',step:3,type:'wire',pts:[[25,'j'],[25,'B+']],color:'black',net:'GND',info:'Positivo de C2 a GND.'},
   {id:'n27',step:3,type:'wire',pts:[[27,'j'],[27,'B-']],color:'blue',net:'-15V',info:'Negativo de C2 a −15 V.'},
-  {id:'U1',step:4,type:'to220',c:7,r:'c',face:1,pins:['IN','GND','OUT'],kpins:['1','2','3'],ref:'U1',val:'L7812',nets:['+15V','GND','P12V'],info:'Regulador lineal L7812: de +15 V saca +12 V estables para las bobinas de los relés.'},
+  {id:'U1',step:4,type:'to220',c:7,r:'c',face:1,pins:['IN','GND','OUT'],kpins:['1','2','3'],ref:'U1',val:'L7812',nets:['+15V','GND','P12V'],info:'Regulador lineal L7812: de +15 V saca +12 V para la señal OP.'},
   {id:'p6',step:4,type:'wire',pts:[[6,'a'],[6,'T+']],color:'red',net:'+15V',info:'Entrada (IN) del L7812 a +15 V.'},
   {id:'g7',step:4,type:'wire',pts:[[7,'a'],[7,'T-']],color:'black',net:'GND',info:'Pata central (GND) del L7812 a tierra.'},
   {id:'C3',step:4,type:'cap',a:[3,'d'],b:[6,'d'],ref:'C3',code:'334',nets:['GND','+15V'],info:'330 nF en la entrada del regulador, como pide la hoja de datos del 78xx.'},
@@ -238,7 +238,7 @@ const PARTS=[
   {id:'C4',step:4,type:'cap',a:[8,'e'],b:[11,'e'],ref:'C4',code:'104',nets:['P12V','GND'],info:'100 nF en la salida del regulador: mejora su respuesta a los cambios de carga.'},
   {id:'g11',step:4,type:'wire',pts:[[11,'a'],[11,'T-']],color:'black',net:'GND',info:'Columna de GND para C4 y para la posición IC del interruptor.'},
   {id:'sw1',step:5,type:'wire',pts:[[10,'b'],[11,'b']],color:'white',net:'OP',sw:'IC/OPERAR',info:'Interruptor IC/OPERAR (SW1) hecho con un cable: el extremo fijo en <code>10b</code> es la línea OP. En <code>11b</code> (GND) es IC; en <code>8b</code> (+12 V) es OPERAR. Si usas un interruptor deslizante de 3 patas, su pata central va a OP (columna 10) y las de los lados, a +12 V (columna 8) y a GND (columna 11).'},
-  {id:'sO',step:5,type:'wire',pts:[[10,'a'],{sal:10}],color:'orange',net:'OP',info:'Línea OP hacia el bus: va al pin 4 del bus de cada integrador M3 (bobina del relé).'},
+  {id:'sO',step:5,type:'wire',pts:[[10,'a'],{sal:10}],color:'orange',net:'OP',info:'Línea OP hacia el bus: va al pin 4 del bus de cada integrador M3 (compuerta del transistor del HQ19F).'},
   {id:'R3',step:6,type:'res',a:[10,'d'],b:[14,'d'],ref:'R3',ohm:'1 kΩ',bands:['brown','black','red','gold'],nets:['OP','LED3'],info:'Limita la corriente del LED OPERAR: (12 − 2,1) V / 1 kΩ ≈ 9,9 mA.'},
   {id:'D3',step:6,type:'led',an:[14,'b'],ka:[15,'b'],ref:'D3',val:'LED amarillo 3 mm',color:'yellow',d:3,vf:'2,1 V',i:'9,9 mA',nets:{an:'LED3',ka:'GND'},info:'Piloto OPERAR: se enciende cuando OP está a +12 V.'},
   {id:'g15',step:6,type:'wire',pts:[[15,'a'],[15,'T-']],color:'black',net:'GND',info:'Cátodo de D3 a GND.'},

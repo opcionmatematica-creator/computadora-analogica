@@ -35,6 +35,24 @@ S4 13 9 1 16 RNO
 .model RNC SW(Vt=-6 Vh=0.5 Ron=0.05 Roff=1e10)
 .ends
 
+* HQ19F medido: bobina 123 ohmios; contactos ideales con histéresis.
+* Umbral de conmutación estimado, no medido.
+.subckt HQ19F 1 4 6 8 9 11 13 16
+Rcoil 1 16 123
+S1 4 6 16 1 HQNC
+S2 4 8 1 16 HQNO
+S3 13 11 16 1 HQNC
+S4 13 9 1 16 HQNO
+.model HQNO SW(Vt=3 Vh=0.25 Ron=0.05 Roff=1e10)
+.model HQNC SW(Vt=-3 Vh=0.25 Ron=0.05 Roff=1e10)
+.ends
+
+* Aproximación del 2N7000 para mando de relé: RDS(on) máxima de 5 ohmios.
+.subckt M3_2N7000 1 2 3
+Sdrain 3 1 2 1 M3FET
+.model M3FET SW(Vt=4 Vh=0.25 Ron=5 Roff=1e9)
+.ends
+
 * Conmutador SPDT (1 A, 2 común, 3 C) en una posición fija para la simulación.
 .subckt SPDT_A 1 2 3
 R1 2 1 0.01
@@ -73,8 +91,11 @@ R4 x100b sumin 10k
 R5 x1000 sumin 1k
 R6 icin icn 10k
 R7 icn o 10k
-XK op icn inv 0 inv 0 sumin 0 G5V2
-D1 0 op 1N4148
+V5 coil_supply 0 5
+R8 op 0 100k
+XQ 0 op coil_low M3_2N7000
+XK coil_supply icn inv 0 inv 0 sumin coil_low HQ19F
+D1 coil_low coil_supply 1N4148
 C1 inv o {c}
 XA 0 inv o vcc vee LF412_HALF
 XB o out out vcc vee LF412_HALF

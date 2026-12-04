@@ -1,18 +1,18 @@
 // Montaje en protoboard generado del netlist de KiCad (assets/<proyecto>/netlist.json).
 // Coloca las piezas en una protoboard de 830 puntos (63 columnas, filas a-j y 4 rieles), une cada
 // net con puentes y dibuja el resultado en SVG con el código de colores de la rúbrica:
-//   rojo = alimentación, negro/verde = tierra, cualquier otro color = señal.
+//   rojo = +15 V, azul = −15 V, negro = tierra; amarillo, verde y salmón = señal (el blanco es solo del cursor de los potenciómetros).
 // También produce la lista de pasos con la coordenada de cada pata (p. ej. "R1: a12 → a17").
 
 const ROWS = "abcdefghij";
 const POWER = n => /^[+-]?\d+(\.\d+)?V$/i.test(n) || /^GND$/i.test(n) || n === "VCC";
 const isGnd = n => /^GND$/i.test(n);
-const SIGNAL_COLORS = ["#f2c230", "#2e86de", "#ff8c1a", "#9b59b6", "#f5f5f5", "#1abc9c", "#c0392b80", "#8e6e53", "#e84393", "#7f8c8d"];
+const SIGNAL_COLORS = ["#f2c230", "#2e9b4f", "#fa8072"];
 
 function kind(p) {
   const fp = p.fp || "", lib = p.lib || "";
   if (/DIP-8/.test(fp)) return "dip8";
-  if (/G5V-2/.test(fp)) return "relay";
+  if (/G5V-2/.test(fp) || /HQ19F/.test(lib)) return "relay";
   if (/TO-92|TO-126|TO-220/.test(fp)) return "to";
   if (/Potentiometer/.test(fp)) return "pot";
   if (/SW_|Switch/.test(fp) || /Switch:/.test(lib)) return "sw";
@@ -35,6 +35,7 @@ export function layout(netlist) {
   // rieles: arriba [+V (exterior), GND (interior)], abajo [GND (interior), −V o segundo +V (exterior)]
   const rails = { T0: pos[0] || gnd, T1: gnd, B0: gnd, B1: neg[0] || pos[1] || pos[0] || gnd };
   const railFor = n => Object.keys(rails).filter(k => rails[k] === n);
+  const onRail = n => railFor(n).length > 0;
 
   const strips = new Map();                      // "col|half" -> {net, used:Set(rows)}
   const S = (c, h) => { const k = c + "|" + h; if (!strips.has(k)) strips.set(k, { col: c, half: h, net: null, used: new Set() }); return strips.get(k); };
@@ -50,7 +51,7 @@ export function layout(netlist) {
   function claim(st, net, row) {
     if (st.net && st.net !== net) throw new Error(`tira ${st.col}${st.half} ya es ${st.net}, no ${net}`);
     st.net = net; st.used.add(row);
-    if (!POWER(net)) { if (!homes.has(net)) homes.set(net, []); if (!homes.get(net).includes(st)) homes.get(net).push(st); }
+    if (!onRail(net)) { if (!homes.has(net)) homes.set(net, []); if (!homes.get(net).includes(st)) homes.get(net).push(st); }
     return [st.col, row];
   }
   const isFree = (c, h) => { const k = c + "|" + h; return c >= 2 && !(strips.has(k) && (strips.get(k).net || strips.get(k).used.size)) && !reserved.has(k); };
@@ -101,7 +102,7 @@ export function layout(netlist) {
     const net = part.pins[num];
     const st = S(col, row < 5 ? 0 : 1);
     if (!net) { st.used.add(row); return [col, row]; }
-    if (POWER(net)) { claim(st, net, row); toRail(net, st); return [col, row]; }
+    if (onRail(net)) { claim(st, net, row); toRail(net, st); return [col, row]; }
     const home = (homes.get(net) || [])[0];
     claim(st, net, row);
     if (home && home !== st) jumper(net, home, st);
@@ -116,7 +117,9 @@ export function layout(netlist) {
     if (p.kind === "dip8" || p.kind === "relay") {
       const c = Math.max(cur[0], cur[1]) + 1;
       const offs = p.kind === "dip8" ? { bot: ["1", "2", "3", "4"], top: ["8", "7", "6", "5"], dx: [0, 1, 2, 3] }
-        : { bot: ["1", "4", "6", "8"], top: ["16", "13", "11", "9"], dx: [0, 3, 5, 7] };
+        : /HQ19F/.test(p.lib)
+          ? { bot: ["A1", "A2", "A3", "A4"], top: ["B1", "B2", "B3", "B4"], dx: [0, 2, 4, 7] }
+          : { bot: ["1", "4", "6", "8"], top: ["16", "13", "11", "9"], dx: [0, 3, 5, 7] };
       offs.bot.forEach((n, i) => (pins[n] = fixedPin(p, n, c + offs.dx[i], 5)));
       offs.top.forEach((n, i) => (pins[n] = fixedPin(p, n, c + offs.dx[i], 4)));
       const w = offs.dx[3] + 1;
@@ -139,7 +142,7 @@ export function layout(netlist) {
     const nums = Object.keys(p.pins).sort();
     const [n1, n2] = nums.map(n => p.pins[n]);
     const at = {};
-    if (POWER(n1) && POWER(n2)) {                // condensador de desacoplo entre rieles
+    if (onRail(n1) && onRail(n2)) {                // condensador de desacoplo entre rieles
       const r1 = railFor(n1), r2 = railFor(n2);
       const pair = ["T", "B"].find(s => r1.some(k => k[0] === s) && r2.some(k => k[0] === s)) || "T";
       const k1 = r1.find(k => k[0] === pair) || r1[0], k2 = r2.find(k => k[0] === pair) || r2[0];
@@ -148,10 +151,10 @@ export function layout(netlist) {
       at[nums[0]] = [c, k1]; at[nums[1]] = [c, k2];
     } else {
       // primero la pata de señal, luego la de alimentación junto a ella
-      const idx = POWER(n1) ? [1, 0] : [0, 1];
+      const idx = onRail(n1) ? [1, 0] : [0, 1];
       for (const i of idx) {
         const n = [n1, n2][i];
-        if (POWER(n)) {
+        if (onRail(n)) {
           const otherHole = at[nums[1 - i]];
           const rk = railFor(n);
           const half = otherHole ? (otherHole[1] < 5 ? "T" : "B") : "T";
@@ -172,6 +175,7 @@ export function layout(netlist) {
   const netColor = {}; let k = 0;
   for (const w of wires) {
     if (isGnd(w.net)) w.color = "#111";
+    else if (/^-\d/.test(w.net)) w.color = "#2f6fdc";
     else if (POWER(w.net)) w.color = "#d62828";
     else w.color = netColor[w.net] || (netColor[w.net] = SIGNAL_COLORS[k++ % SIGNAL_COLORS.length]);
   }
@@ -184,7 +188,7 @@ const hole = ([c, r]) => typeof r === "string" ? `riel ${RAILS[r] || ""} ${r[0] 
 function steps(items, wires, rails) {
   RAILS = rails;
   const name = { T0: "superior exterior", T1: "superior interior", B0: "inferior interior", B1: "inferior exterior" };
-  const out = [`Rieles: ${Object.entries(rails).map(([k, n]) => `${name[k]} = ${n}`).join(" · ")}. Conecta la fuente a los rieles (cable rojo a la alimentación y negro a GND) y une los GND de arriba y de abajo.`];
+  const out = [`Rieles: ${Object.entries(rails).map(([k, n]) => `${name[k]} = ${n}`).join(" · ")}. Conecta la fuente a los rieles (cable rojo a +15 V, azul a −15 V y negro a GND) y une los GND de arriba y de abajo.`];
   const pinName = (it, n) => {
     if (it.kind !== "to") return n;
     const names = /BD13|TIP/.test(it.value) ? ["E", "C", "B"] : /78\d\d|79\d\d/.test(it.value) ? ["IN", "GND", "OUT"] : ["E", "B", "C"];
@@ -200,7 +204,7 @@ function steps(items, wires, rails) {
     const pol = it.sub === "led" ? ` (ánodo, pata larga, en ${hole(it.at["2"])})` : it.sub === "diode" ? ` (franja = cátodo en ${hole(it.at["1"])})` : it.sub === "cpol" ? ` (+ en ${hole(it.at["1"])})` : "";
     out.push(`${it.ref} ${it.value}: ${hole(it.at[a])} – ${hole(it.at[b])}${pol}`);
   }
-  for (const w of wires) out.push(`Cable ${w.color === "#111" ? "negro" : w.color === "#d62828" ? "rojo" : "de señal"} (${w.net}): ${hole(w.from)} → ${hole(w.to)}`);
+  for (const w of wires) out.push(`Cable ${w.color === "#111" ? "negro" : w.color === "#d62828" ? "rojo" : w.color === "#2f6fdc" ? "azul" : "de señal"} (${w.net}): ${hole(w.from)} → ${hole(w.to)}`);
   return out;
 }
 
@@ -224,7 +228,7 @@ export function render(L) {
   railY.B0 = rowY(9) + 22; railY.B1 = railY.B0 + P;
   const H = railY.B1 + 22;
   const XY = ([c, r]) => [X0 + (c - 1) * P, typeof r === "string" ? railY[r] : rowY(r)];
-  const railColor = n => isGnd(n) ? "#1d4ed8" : "#d62828";
+  const railColor = n => isGnd(n) ? "#111" : /^-\d/.test(n) ? "#2f6fdc" : "#d62828";
   let s = `<svg viewBox="0 0 ${W} ${H}" class="proto" xmlns="http://www.w3.org/2000/svg">`;
   s += `<rect x="4" y="4" width="${W - 8}" height="${H - 8}" rx="10" class="pb"/>`;
   s += `<rect x="10" y="${rowY(4) + 8}" width="${W - 20}" height="${22 - 2}" class="gap"/>`;

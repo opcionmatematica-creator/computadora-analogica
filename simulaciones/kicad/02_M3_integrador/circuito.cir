@@ -1,24 +1,27 @@
 .title KiCad schematic
-.include "C:/Users/opcio/1-Proyectos-Business/computadora-analogica/simulaciones/kicad/modelos.lib"
+.include "../modelos.lib"
 .tran 2m 3 0 1m uic
-R7 Net-_K1-Pad4_ Net-_U1B-+_ 10k
-R6 Net-_R6-Pad1_ Net-_K1-Pad4_ 10k
-D1 GND Net-_D1-K_ 1N4148
-XK1 Net-_D1-K_ Net-_K1-Pad4_ Net-_SW1-B_ GND Net-_SW1-B_ GND Net-_K1-Pad13_ GND G5V2
 XU1 Net-_U1B-+_ Net-_SW1-B_ GND -15V Net-_U1B-+_ Net-_U1B--_ Net-_U1B--_ +15V LF412
-C1 Net-_SW1-A_ Net-_U1B-+_ 1u
+R7 Net-_K1-PadA3_ Net-_U1B-+_ 10k
 C2 Net-_SW1-C_ Net-_U1B-+_ 100n
 XSW1 Net-_SW1-A_ Net-_SW1-B_ Net-_SW1-C_ SPDT_A
-R3 unconnected-_R3-Pad1_ Net-_K1-Pad13_ 10k
-R5 unconnected-_R5-Pad1_ Net-_K1-Pad13_ 1k
-R4 unconnected-_R4-Pad1_ Net-_K1-Pad13_ 10k
-V3 Net-_R1-Pad1_ GND DC 1 
-R1 Net-_R1-Pad1_ Net-_K1-Pad13_ 1Meg
-R2 unconnected-_R2-Pad1_ Net-_K1-Pad13_ 100k
-V4 Net-_D1-K_ GND PWL( 0 0 0.5 0 0.501 12 3 12 ) 
-V5 Net-_R6-Pad1_ GND DC 2 
-V1 +15V GND DC 15 
+C1 Net-_SW1-A_ Net-_U1B-+_ 1u
+XK1 +5V Net-_K1-PadA3_ Net-_SW1-B_ GND Net-_SW1-B_ GND Net-_K1-PadB3_ Net-_D1-A_ HQ19F
+D1 Net-_D1-A_ +5V 1N4148
+V3 Net-_R1-Pad1_ GND DC 1
+V5 Net-_R6-Pad1_ GND DC 2
+R5 unconnected-_R5-Pad1_ Net-_K1-PadB3_ 1k
+R4 unconnected-_R4-Pad1_ Net-_K1-PadB3_ 10k
+R2 unconnected-_R2-Pad1_ Net-_K1-PadB3_ 100k
+R3 unconnected-_R3-Pad1_ Net-_K1-PadB3_ 10k
+R1 Net-_R1-Pad1_ Net-_K1-PadB3_ 1Meg
+R6 Net-_R6-Pad1_ Net-_K1-PadA3_ 10k
+R8 Net-_Q1-G_ GND 100k
+V4 Net-_Q1-G_ GND PWL( 0 0 0.5 0 0.501 12 3 12 )
+V6 +5V GND DC 5
+XQ1 GND Net-_Q1-G_ Net-_D1-A_ M3_2N7000
 C3 +15V GND 100n
-V2 GND -15V DC 15 
+V2 GND -15V DC 15
+V1 +15V GND DC 15
 C4 GND -15V 100n
 .end

@@ -19,6 +19,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from schlib import Design  # noqa: E402
+import hq19f
 
 OPAMP = "Amplifier_Operational:TL072"   # LF412 es pin a pin compatible con TL072
 FP = dict(
@@ -325,23 +326,31 @@ def m3(d):
                50.8, yA + 10.16, 1.0)
     with s.block("RELÉ IC / OPERAR"):
         kx, ky = 132.08, 99.06
-        s.place("K1", "Relay:G5V-2", "G5V-2 12V", kx, ky, props={"Footprint": FP["RELAY"]})
-        s.stub("K1", 1, G, label="OP")
-        s.stub("K1", 16, G, power="GND")
-        c1, c16 = s.pin("K1", 1), s.pin("K1", 16)
-        dx = c1[0] - 10.16
-        a, b = place2(s, "D1", "Diode:1N4148", "1N4148", dx, ky, 1, FP["D"])
-        s.wire(a, (dx, c1[1]), c1)
-        s.wire(b, (dx, c16[1]), c16)
-        s.stub("K1", 4, 5.08, label="ICN")       # COM1
-        s.stub("K1", 6, 5.08, label="INV")       # NC1 (reposo = IC)
-        s.stub("K1", 8, 10.16, power="GND")      # NO1
-        s.stub("K1", 13, 5.08, label="SUMIN")    # COM2
-        s.stub("K1", 11, 10.16, power="GND")     # NC2
-        s.stub("K1", 9, 5.08, label="INV")       # NO2 (activado = OPERAR)
-        s.note("Relé en reposo (OP = 0 V): IC. ICN -> INV, entradas a GND.\n"
-               "Relé activado (OP = +12 V): OPERAR. ICN -> GND, entradas -> INV.",
-               kx - 22.86, ky + 20.32, 1.0)
+        s.place("K1", hq19f.symbol(d), "HQ19F 5V", kx, ky)
+        s.stub("K1", "A4", G, power="+5V")
+        s.stub("K1", "B4", G, label="COIL_LOW")
+        s.stub("K1", "A3", 5.08, label="ICN")
+        s.stub("K1", "A2", 5.08, label="INV")
+        s.stub("K1", "A1", 10.16, power="GND")
+        s.stub("K1", "B3", 5.08, label="SUMIN")
+        s.stub("K1", "B2", 10.16, power="GND")
+        s.stub("K1", "B1", 5.08, label="INV")
+        s.place("D1", "Diode:1N4148", "1N4148", 99.06, ky, props={"Footprint": FP["D"]})
+        s.stub("D1", 1, G, power="+5V")
+        s.stub("D1", 2, G, label="COIL_LOW")
+        s.note("IC (OP = 0 V): ICN a INV, SUMIN a GND.\n"
+               "OPERAR (OP = 12 V): ICN a GND, SUMIN a INV.", 109.22, 119.38, 1)
+    with s.block("MANDO DE BOBINA 5 V"):
+        header(s, "J5", 2, 86.36, 55.88, ["+5V", "GND"], "5 V REGULADOS")
+        pwr_flags(s, 106.68, 48.26, ("+5V",))
+        s.place("Q1", hq19f.MOSFET, "2N7000", 147.32, 55.88,
+                props={"Footprint": hq19f.MOSFET_FP})
+        s.stub("Q1", 3, G, label="COIL_LOW")
+        s.stub("Q1", 1, G, power="GND")
+        s.stub("Q1", 2, G, label="OP")
+        s.place("R8", "Device:R", "100k", 124.46, 60.96, props={"Footprint": FP["R"]})
+        s.stub("R8", 1, G, label="OP")
+        s.stub("R8", 2, G, power="GND")
     with s.block("CONDICIÓN INICIAL (R6 / R7)"):
         a, b = place2(s, "R6", "Device:R", "10k", 66.04, 152.4, 1, FP["R"], horizontal=True)
         s.wire(a, (a[0] - 5.08, a[1]))
@@ -407,9 +416,13 @@ def m3(d):
         "CSEL2": [("SW1", sw_bot_c2), ("C2", 1)],
         "OUT_BUF": [("U1", 7), ("U1", 6), ("J4", 1), ("J4", 2)],
     }
-    # the diode's anode is on the coil's GND side
-    nets["GND"].append(("D1", 2))
-    del nets["COILN"]
+    for pins in nets.values():
+        pins[:] = [(ref, hq19f.PINS[pin] if ref == "K1" else pin) for ref, pin in pins]
+    nets["GND"].remove(("K1", "B4"))
+    nets["GND"].extend([("Q1", 1), ("R8", 2), ("J5", 2)])
+    nets["OP"] = [("J1", 4), ("Q1", 2), ("R8", 1)]
+    nets["+5V"] = [("J5", 1), ("K1", "A4"), ("D1", 1)]
+    nets["COILN"] = [("K1", "B4"), ("D1", 2), ("Q1", 3)]
     return nets, []
 
 

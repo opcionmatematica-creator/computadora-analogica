@@ -46,8 +46,8 @@
 "fp": "D_DO-35_SOD27_P7.62mm_Horizontal",
 "lib": "Diode:1N4148",
 "pins": {
-"1": "OP",
-"2": "GND"
+"1": "+5V",
+"2": "COIL_LOW"
 }
 },
 {
@@ -98,19 +98,40 @@
 }
 },
 {
-"ref": "K1",
-"value": "G5V-2 12V",
-"fp": "Relay_DPDT_Omron_G5V-2",
-"lib": "Relay:G5V-2",
+"ref": "J5",
+"value": "5 V REGULADOS",
+"fp": "PinHeader_1x02_P2.54mm_Vertical",
+"lib": "Connector_Generic:Conn_01x02",
 "pins": {
-"4": "ICN",
-"6": "INV",
-"9": "INV",
-"1": "OP",
-"13": "SUMIN",
-"11": "GND",
-"16": "GND",
-"8": "GND"
+"1": "+5V",
+"2": "GND"
+}
+},
+{
+"ref": "K1",
+"value": "HQ19F 5V",
+"fp": "",
+"lib": "M3_Relay:HQ19F",
+"pins": {
+"A4": "+5V",
+"B4": "COIL_LOW",
+"A3": "ICN",
+"A2": "INV",
+"B1": "INV",
+"B3": "SUMIN",
+"A1": "GND",
+"B2": "GND"
+}
+},
+{
+"ref": "Q1",
+"value": "2N7000",
+"fp": "TO-92_Inline",
+"lib": "Transistor_FET:2N7000",
+"pins": {
+"3": "COIL_LOW",
+"2": "OP",
+"1": "GND"
 }
 },
 {
@@ -181,6 +202,16 @@
 "pins": {
 "1": "ICN",
 "2": "OUT"
+}
+},
+{
+"ref": "R8",
+"value": "100k",
+"fp": "R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal",
+"lib": "Device:R",
+"pins": {
+"1": "OP",
+"2": "GND"
 }
 },
 {

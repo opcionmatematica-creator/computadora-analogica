@@ -1,0 +1,4 @@
+(sym_lib_table
+  (version 7)
+  (lib (name "M3_Relay")(type "KiCad")(uri "${KIPRJMOD}/libraries/M3_Relay.kicad_sym")(options "")(descr "HQ19F medido"))
+)

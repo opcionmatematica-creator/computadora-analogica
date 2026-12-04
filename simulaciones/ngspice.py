@@ -5,6 +5,7 @@ instalar ngspice aparte).
     vecs = run(deck_text, ["time", "v(out)"])   # -> {nombre: numpy array}
 """
 import ctypes as C
+from ctypes.util import find_library
 import os
 
 import numpy as np
@@ -40,8 +41,11 @@ _cbs = (_SendChar(_on_char), _SendStat(lambda s, i, p: 0),
 def _load():
     global _lib
     if _lib is None:
-        os.add_dll_directory(KICAD_BIN)
-        _lib = C.CDLL(os.path.join(KICAD_BIN, "ngspice.dll"))
+        if os.name == "nt":
+            os.add_dll_directory(KICAD_BIN)
+            _lib = C.CDLL(os.path.join(KICAD_BIN, "ngspice.dll"))
+        else:
+            _lib = C.CDLL(find_library("ngspice") or "libngspice.so.0")
         _lib.ngGet_Vec_Info.restype = C.POINTER(_VecInfo)
         _lib.ngSpice_Init(_cbs[0], _cbs[1], _cbs[2], _cbs[3], _cbs[4], _cbs[5], None)
     return _lib

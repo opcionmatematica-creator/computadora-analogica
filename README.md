@@ -26,7 +26,7 @@ cualquiera puede montar y probar uno por uno, con una aplicación web/escritorio
 |---|--------|---------:|---------|
 | M1 | Fuente ±15 V y control | 1 | Bus de 4 hilos (+15, GND, −15, OP) y conmutador IC/OPERAR (L7812 → relés) |
 | M2 | Condición inicial | 2 | Potenciómetro multivuelta + seguidor LF412 |
-| M3 | Integrador | 3 | Integrador sumador LF412, relé G5V-2 IC/OPERAR, C = 1 µF / 100 nF, buffer |
+| M3 | Integrador | 3 | Integrador sumador LF412, relé HQ19F de 5 V IC/OPERAR, C = 1 µF / 100 nF, buffer |
 | M4 | Sumador inversor | 1 | −Rf·ΣVi/Ri; Rf de 10 kΩ o trimmer de 100 kΩ |
 | M5 | Coeficientes | 1 | 4 potenciómetros con buffer (constantes como g = −9.8 V) |
 | M6 | Filtro de salida | 1 | RC 10 kΩ/100 nF (159 Hz) con BNC X/Y al osciloscopio |
@@ -39,6 +39,39 @@ Cada módulo tiene en la app: esquemático **por partes** (un recorte por bloque
 con cables, sin etiquetas de red), PCB y modelo 3D con el valor, las bandas de color y la ficha de cada
 pieza, **simulación hecha en KiCad** con un apartado por punto de medida (dónde va la punta y qué se
 debe ver), materiales, montaje en protoboard, prueba y archivos.
+
+### M3 — Alternativa con relé HQ19F de 5 V
+
+Se midió un relé marcado **SHG HQ19F DC 5 V** con dos polos conmutados (DPDT).
+Las etiquetas A y B corresponden a las dos filas vistas por debajo, con el extremo
+marcado a la izquierda y A4/B4 en el extremo alejado. Las etiquetas son de la hoja de mediciones de mesa `HQ19F-mediciones.ods`.
+
+| Polo | Común | Cerrado en reposo (NC) | Cerrado con 5 V (NO) |
+|---|---|---|---|
+| A | A3 → `ICN` | A2 → `INV` | A1 → GND |
+| B | B3 → `SUMIN` | B2 → GND | B1 → `INV` |
+
+La bobina está entre A4 y B4. Mide **123 Ω**, lo que da unos **41 mA a 5 V**.
+La lectura corregida de B2–B4 en reposo es **2,20 MΩ** (`2,20E+06 Ω`).
+
+La adaptación propuesta usa `OP` (0 V en IC, 12 V en OPERAR) para gobernar un
+transistor que conmuta la bobina desde una fuente regulada de 5 V con GND común.
+El diodo de rueda libre va en paralelo con la bobina, con el cátodo a +5 V.
+El esquemático activo y el montaje paso a paso usan el HQ19F. El relé se comprobó
+en la mesa por separado. La variante completa se verificó en KiCad 9 y ngspice.
+La placa y el modelo 3D disponibles corresponden a la revisión anterior.
+La [copia de seguridad del G5V-2](web/assets/m3_integrador/respaldo_g5v2.zip)
+incluye el proyecto KiCad, la simulación con sus modelos y el montaje original.
+
+Con +2 V en IC y +1 V por la entrada ×1, ambas versiones dan −2,000 V en IC
+y pendientes de −1,000 V/s y −10,000 V/s con C1 y C2. Al volver a IC,
+la salida vuelve a −2,000 V. Las dos simulaciones de caída libre y la de
+Lorenz también se ejecutaron con el modelo de la variante. Los umbrales
+de conmutación del HQ19F son estimados en SPICE.
+Para regenerar el M3 con KiCad 9 en Linux, ejecuta
+`ANALOG_KICAD_FORMAT=9 python3 hardware/gen_schematics.py m3 --force` y
+`ANALOG_KICAD_FORMAT=9 python3 hardware/gen_completos.py m3`. Luego ejecuta
+`python3 simulaciones/simular_kicad.py 02_M3`.
 
 ## Estructura
 

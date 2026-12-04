@@ -18,7 +18,7 @@ export const MODULES = [
     id: "m1_fuente", n: 1, short: "Fuente y control", name: "M1 · Fuente ±15 V y control IC/OPERAR",
     icon: "⚡", qty: 1,
     role: "Recibe ±15 V de una fuente de laboratorio doble, la filtra y la reparte a todos los módulos por un " +
-      "bus de 4 hilos (+15 V, GND, −15 V, OP). Además genera la señal OP que conmuta a la vez los relés de todos los " +
+      "bus de 4 hilos (+15 V, GND, −15 V, OP). La señal OP gobierna a la vez los relés de todos los " +
       "integradores: es el «integrator control» de las computadoras analógicas históricas (Fig. 4, EAI TR-48).",
     paper: "Págs. 6–7 y Fig. 5: rieles de ±15 V por conectores D; relé de condición inicial con su terminal J11.",
     equations: [
@@ -29,7 +29,7 @@ export const MODULES = [
     build: [
       SOLDER_ORDER,
       "Respeta la polaridad de C1 y C2 (franja = negativo). C2 tiene el positivo hacia GND: el riel −15 V es el más negativo.",
-      "Monta el L7812 (U1) de pie; no necesita disipador (solo alimenta relés: unos 30 mA por relé).",
+      "Monta el L7812 (U1) de pie. En el M3 con HQ19F, OP gobierna el transistor y la bobina se alimenta con 5 V externos.",
       "Los cuatro conectores J2–J5 son salidas del bus idénticas. Para más de cuatro módulos, encadena el bus de módulo a módulo o añade una regleta.",
     ],
     test: [
@@ -61,7 +61,7 @@ export const MODULES = [
   {
     id: "m3_integrador", n: 3, short: "Integrador", name: "M3 · Integrador sumador con condición inicial",
     icon: "∫", qty: 3,
-    role: "El corazón de la máquina: integra respecto del tiempo la suma ponderada de sus entradas. Un relé DPDT " +
+    role: "El corazón de la máquina: integra respecto del tiempo la suma ponderada de sus entradas. Un relé DPDT HQ19F de 5 V " +
       "conmuta entre el modo IC (carga la condición inicial en el condensador) y el modo OPERAR (integra). Un " +
       "interruptor elige la velocidad de integración (C1 = 1 µF o C2 = 100 nF) y la segunda mitad del LF412 " +
       "funciona como buffer de salida.",
@@ -74,7 +74,7 @@ export const MODULES = [
     build: [
       SOLDER_ORDER,
       "C1 y C2 deben ser de film (poliéster o, mejor, polipropileno): los cerámicos y los electrolíticos tienen fugas y absorción dieléctrica que hacen derivar el integrador.",
-      "D1 (1N4148) protege al relé: la franja (cátodo) va hacia el lado de OP.",
+      "Alimenta J5 con 5 V regulados y GND común. D1 (1N4148) protege Q1. Coloca su franja hacia +5 V.",
       "Usa resistencias de 1 % (de película metálica). El artículo atribuye buena parte de su error del 10 % a la acumulación de tolerancias.",
     ],
     test: [

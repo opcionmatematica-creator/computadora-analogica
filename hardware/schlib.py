@@ -3815,7 +3815,18 @@ def _emit(sheet, project, title_block, root_uuid=None, pwr_counter=None):
                  "\t\t\t(color 132 132 132 1)\n\t\t)\n"
                  "\t\t(fill\n\t\t\t(type none)\n\t\t)\n"
                  f'\t\t(uuid "{sid(fn, "rect", x1, y1, x2, y2)}")\n\t)\n')
-    for x1, y1, x2, y2 in sheet.segments:
+    segments = sheet.segments
+    if os.environ.get("ANALOG_KICAD_FORMAT") == "9":
+        junctions = sheet._junctions()
+        segments = []
+        for x1, y1, x2, y2 in sheet.segments:
+            points = [(x1, y1), (x2, y2)]
+            points.extend((x, y) for x, y in junctions if
+                          (x == x1 == x2 and min(y1, y2) < y < max(y1, y2)) or
+                          (y == y1 == y2 and min(x1, x2) < x < max(x1, x2)))
+            points.sort()
+            segments.extend((*a, *b) for a, b in zip(points, points[1:]))
+    for x1, y1, x2, y2 in segments:
         p.append("\t(wire\n"
                  f"\t\t(pts\n\t\t\t(xy {fmt(x1)} {fmt(y1)}) (xy {fmt(x2)} {fmt(y2)})\n\t\t)\n"
                  "\t\t(stroke\n\t\t\t(width 0)\n\t\t\t(type solid)\n\t\t)\n"
@@ -3932,7 +3943,13 @@ def _emit(sheet, project, title_block, root_uuid=None, pwr_counter=None):
     if root_uuid is None:
         p.append('\t(sheet_instances\n\t\t(path "/"\n\t\t\t(page "1")\n\t\t)\n\t)\n')
     p.append(")\n")          # KiCad 10 omits a sheet-level (embedded_fonts no)
-    return _kicad_order("".join(p))
+    text = _kicad_order("".join(p))
+    if os.environ.get("ANALOG_KICAD_FORMAT") == "9":
+        text = text.replace(f"(version {SCH_VERSION})", "(version 20250114)", 1)
+        text = text.replace(f'(generator_version "{GENERATOR_VERSION}")', '(generator_version "9.0")', 1)
+        text = re.sub(r"^\s*\(in_pos_files yes\)\n", "", text, flags=re.M)
+        text = text.replace("(body_style 1)", "(convert 1)")
+    return text
 
 
 # ===========================================================================
@@ -4141,7 +4158,7 @@ class Design:
                 print(f"  warning {s.filename}: drawing reaches into the title-block "
                       f"corner -- check the render, or use a larger paper")
         json.dump(manifest, open(man_path, "w"), indent=2)
-        if native_check:
+        if native_check and os.environ.get("ANALOG_KICAD_FORMAT") != "9":
             self.check_native()
         return written
 

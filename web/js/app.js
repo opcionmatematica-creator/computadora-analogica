@@ -156,7 +156,7 @@ function tabRes(t, m) {
         <h3>Conexión al bus</h3><p>Conector de 4 pines: <code>1 +15 V · 2 GND · 3 −15 V · 4 OP</code>. Usa cable plano o dupont desde M1.</p>
       </div>
       <figure class="render"><img src="${A(m.id)}/render.png" onerror="this.src='${A(m.id)}/pcb_top.svg'">
-      <figcaption>Render Blender Cycles a partir del modelo 3D exportado de KiCad.</figcaption></figure>
+      <figcaption>${m.id === "m3_integrador" ? "PCB de la revisión anterior con G5V-2 de 12 V." : "Render Blender Cycles a partir del modelo 3D exportado de KiCad."}</figcaption></figure>
     </div>`));
 }
 
@@ -245,7 +245,7 @@ async function systemProto(t) {
     <p class="muted small">Cada protoboard es la del montaje paso a paso de su módulo, ya terminada (clic en una para abrir su animación).
       Los cables salen de los bornes de arriba (salidas) y de abajo (entradas) y van por los pasillos entre protoboards; pasa el ratón por un cable
       para resaltar su señal. Arriba, el <b>bus de alimentación</b> de M1 une los rieles +15 V, GND y −15 V de todas; la línea naranja <b>OP</b>
-      lleva el modo IC/OPERAR a cada integrador. Rueda = zoom hacia el cursor, arrastrar = mover.</p>
+      lleva el modo IC/OPERAR a cada integrador. Para los tres M3 con HQ19F, conecta además 5 V regulados a la columna 30j de cada P2 y une el negativo al GND del bus. Rueda = zoom hacia el cursor, arrastrar = mover.</p>
     <h3>Cables entre protoboards</h3><ol class="steps check" id="psl"></ol>`));
   const geo = await (await fetch(`${A("sistema")}/proto/geometria.json`)).json();
   const pz = panZoom($(".ps-view"));
@@ -299,7 +299,7 @@ async function tabSch(t, m, sub) {
   });
   if (sub === "completo") {
     zoomable(box, `${A(m.id)}/completo.svg`, `Esquemático completo: <b>cada conexión es un cable dibujado</b>, sin etiquetas de red que se unen por su nombre.
-      Lo genera <code>hardware/gen_completos.py</code>, y el netlist de KiCad confirma que tiene exactamente las mismas conexiones que la placa (ERC sin errores).
+      Lo genera <code>hardware/gen_completos.py</code>, y la netlist de KiCad confirma las mismas conexiones que el esquemático por partes (ERC sin errores).
       <a href="${A(m.id)}/completo.pdf" target="_blank">PDF</a>. Rueda = zoom, arrastrar = mover.`);
     return;
   }
@@ -312,6 +312,9 @@ async function tabSch(t, m, sub) {
 }
 
 function tabPcb(t, m) {
+  if (m.id === "m3_integrador") {
+    t.append(h(`<p class="muted">PCB de la revisión G5V-2 de 12 V. El HQ19F de 5 V tiene esquemático y protoboard verificados. Su PCB está pendiente.</p>`));
+  }
   t.append(h(`<div class="two">
     <div><h3>Modelo 3D interactivo</h3><div class="v3d" id="v3d"><div class="v3d-msg" id="v3dmsg"></div></div>
       <p class="muted small">Arrastra para girar, rueda para zoom. Modelo GLB exportado por <code>kicad-cli pcb export glb</code>, con los modelos 3D de KiCad.</p></div>
@@ -410,10 +413,12 @@ function tabTest(t, m) {
 
 function tabFiles(t, m) {
   const f = [
-    ["kicad.zip", "Proyecto KiCad completo (esquemático, completo y PCB)"], ["esquematico.pdf", "Esquemático en PDF"],
+    ["kicad.zip", m.id === "m3_integrador" ? "Proyecto KiCad HQ19F (esquemáticos)" : "Proyecto KiCad completo (esquemático, completo y PCB)"], ["esquematico.pdf", "Esquemático en PDF"],
     ["completo.pdf", "Esquemático completo (todo con cables) en PDF"],
     ...(m.id === "m1_fuente" ? [] : [["simulacion_kicad.zip", "Simulación KiCad (esquemático + modelos)"]]),
-    ["bom.csv", "Lista de materiales (CSV)"], ["placa.glb", "Modelo 3D (GLB)"], ["render.png", "Render Blender"], ["pcb_top.svg", "PCB, capa superior (SVG)"],
+    ["bom.csv", "Lista de materiales (CSV)"],
+    ...(m.id === "m3_integrador" ? [["respaldo_g5v2.zip", "Copia de seguridad de la versión G5V-2 de 12 V"]] :
+      [["placa.glb", "Modelo 3D (GLB)"], ["render.png", "Render Blender"], ["pcb_top.svg", "PCB, capa superior (SVG)"]]),
   ];
   t.append(h(`<div class="files">${f.map(([n, d]) => `<a class="file" href="${A(m.id)}/${n}" download><b>${n}</b><span>${d}</span></a>`).join("")}
     ${m.id === "m1_fuente" ? "" : `<a class="file" href="../simulaciones/kicad/" target="_blank"><b>simulaciones/kicad/</b><span>Simulaciones KiCad: esquemático, netlist, datos y gráfica</span></a>`}</div>
