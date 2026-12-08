@@ -289,26 +289,9 @@ function systemSchematic(t) {
   t.querySelectorAll("[data-z]").forEach(b => b.onclick = () => (+b.dataset.z ? pz.zoom(+b.dataset.z) : pz.reset()));
 }
 
-async function tabSch(t, m, sub) {
-  sub = sub || sessionStorage.getItem("schsub") || "partes";
-  t.append(h(`<nav class="subtabs"><button data-s="partes">Por partes</button><button data-s="completo">Completo</button></nav><div id="schsub"></div>`));
-  const box = $("#schsub");
-  t.querySelectorAll(".subtabs button").forEach(b => {
-    b.classList.toggle("act", b.dataset.s === sub);
-    b.onclick = () => { sessionStorage.setItem("schsub", b.dataset.s); t.innerHTML = ""; tabSch(t, m, b.dataset.s); };
-  });
-  if (sub === "completo") {
-    zoomable(box, `${A(m.id)}/completo.svg`, `Esquemático completo: <b>cada conexión es un cable dibujado</b>, sin etiquetas de red que se unen por su nombre.
-      Lo genera <code>hardware/gen_completos.py</code>, y la netlist de KiCad confirma las mismas conexiones que el esquemático por partes (ERC sin errores).
-      <a href="${A(m.id)}/completo.pdf" target="_blank">PDF</a>. Rueda = zoom, arrastrar = mover.`);
-    return;
-  }
-  const parts = await (await fetch(`${A(m.id)}/partes/partes.json`)).json();
-  box.append(h(`<p class="muted small">El módulo dividido en sus bloques funcionales, uno por recuadro del esquemático KiCad (<code>hardware/gen_schematics.py</code>).
-    Entre bloques, las etiquetas con el mismo nombre (p. ej. <code>SUMIN</code>) son el mismo cable: en la pestaña «Completo» están dibujados.
-    Clic en un bloque para verlo en grande.</p>
-    <div class="parts">${parts.map((p, i) => `<figure class="part"><figcaption><span class="step">${i + 1}</span>${esc(p.titulo)}</figcaption>
-      <a href="${A(m.id)}/partes/${p.img}" target="_blank"><img src="${A(m.id)}/partes/${p.img}" loading="lazy"></a></figure>`).join("")}</div>`));
+function tabSch(t, m) {
+  zoomable(t, `${A(m.id)}/completo.svg`, `Esquemático completo: <b>cada conexión es un cable dibujado</b>.
+    <a href="${A(m.id)}/completo.pdf" target="_blank">PDF</a>. Rueda = zoom, arrastrar = mover.`);
 }
 
 function tabPcb(t, m) {
